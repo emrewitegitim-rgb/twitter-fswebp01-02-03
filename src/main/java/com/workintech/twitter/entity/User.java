@@ -40,11 +40,11 @@ public class User {
     @JoinTable(
             name = "follow",
             joinColumns = @JoinColumn(name = "user_id"), // The follower
-            inverseJoinColumns = @JoinColumn(name = "followed_user_id") // The person being followed
+            inverseJoinColumns = @JoinColumn(name = "followed_user_id") // takip edilenler
     )
     private Set<User> following = new HashSet<>();
 
-    // Users that follow THIS user (Inverse side)
+    // takip edenler
     @ManyToMany(mappedBy = "following")
     private Set<User> followers = new HashSet<>();
 
