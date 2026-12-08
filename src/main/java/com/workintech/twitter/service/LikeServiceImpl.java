@@ -1,5 +1,7 @@
 package com.workintech.twitter.service;
 
+import com.workintech.twitter.exception.TwitterException;
+import org.springframework.http.HttpStatus;
 import com.workintech.twitter.entity.Like;
 import com.workintech.twitter.entity.Tweet;
 import com.workintech.twitter.entity.User;
@@ -24,8 +26,8 @@ public class LikeServiceImpl implements LikeService{
 
     @Override
     public void likeTweet(Long userId, Long tweetId) {
-        User user = userRepository.findById(userId).orElseThrow(()-> new RuntimeException("User not found!"));
-        Tweet tweet = tweetRepository.findById(tweetId).orElseThrow(()-> new RuntimeException("Tweet not found!"));
+        User user = userRepository.findById(userId).orElseThrow(()-> new TwitterException("User not found!", HttpStatus.NOT_FOUND));
+        Tweet tweet = tweetRepository.findById(tweetId).orElseThrow(()-> new TwitterException("Tweet not found!", HttpStatus.NOT_FOUND));
         Like like = new Like();
         like.setUser(user);
         like.setTweet(tweet);

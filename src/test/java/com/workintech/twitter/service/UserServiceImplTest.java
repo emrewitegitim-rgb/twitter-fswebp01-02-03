@@ -2,6 +2,7 @@ package com.workintech.twitter.service;
 
 import com.workintech.twitter.dto.UserResponse;
 import com.workintech.twitter.entity.User;
+import com.workintech.twitter.exception.TwitterException;
 import com.workintech.twitter.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -122,6 +124,22 @@ class UserServiceImplTest {
         assertThat(saved.getAuthority()).isEqualTo("ADMIN");
 
         assertThat(response).isEqualTo(new UserResponse(1L, "EmreSahiner", "emre@wit.com.tr"));
+    }
+
+    @Test
+    void createUser_throwsConflict_whenEmailAlreadyExists() {
+        User request = new User();
+        request.setEmail("emre@wit.com.tr");
+        request.setPassword("12345678");
+        when(userRepository.findByEmail("emre@wit.com.tr")).thenReturn(Optional.of(user));
+
+        assertThatThrownBy(() -> userService.createUser(request))
+                .isInstanceOf(TwitterException.class)
+                .hasMessageContaining("emre@wit.com.tr")
+                .extracting(e -> ((TwitterException) e).getStatus())
+                .isEqualTo(HttpStatus.CONFLICT);
+        verify(passwordEncoder, never()).encode(any());
+        verify(userRepository, never()).save(any());
     }
 
     @Test

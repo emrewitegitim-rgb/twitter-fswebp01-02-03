@@ -1,5 +1,7 @@
 package com.workintech.twitter.service;
 
+import com.workintech.twitter.exception.TwitterException;
+import org.springframework.http.HttpStatus;
 import com.workintech.twitter.entity.Tweet;
 import com.workintech.twitter.entity.User;
 import com.workintech.twitter.repository.TweetRepository;
@@ -20,7 +22,7 @@ public class TweetServiceImpl implements TweetService{
 
     @Override
     public Tweet createTweet(Long userId, String content) {
-        User user = userRepository.findById(userId).orElseThrow(()->new RuntimeException("User not found!"));
+        User user = userRepository.findById(userId).orElseThrow(()->new TwitterException("User not found!", HttpStatus.NOT_FOUND));
         Tweet tweet = new Tweet();
         tweet.setContent(content);
         tweet.setUser(user);
@@ -29,6 +31,6 @@ public class TweetServiceImpl implements TweetService{
 
     @Override
     public Tweet getTweetById(Long id) {
-        return tweetRepository.findById(id).orElseThrow(()->new RuntimeException("Tweet not found!"));
+        return tweetRepository.findById(id).orElseThrow(()->new TwitterException("Tweet not found!", HttpStatus.NOT_FOUND));
     }
 }

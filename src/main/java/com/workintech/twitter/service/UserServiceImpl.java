@@ -1,5 +1,7 @@
 package com.workintech.twitter.service;
 
+import com.workintech.twitter.exception.TwitterException;
+import org.springframework.http.HttpStatus;
 import com.workintech.twitter.dto.UserResponse;
 import com.workintech.twitter.entity.User;
 import com.workintech.twitter.repository.UserRepository;
@@ -27,6 +29,10 @@ public class UserServiceImpl implements UserService, UserDetailsService {
 
     @Override
     public UserResponse createUser(User user) {
+        if (userRepository.findByEmail(user.getEmail()).isPresent()) {
+            throw new TwitterException("User already exists with this email: " + user.getEmail(), HttpStatus.CONFLICT);
+        }
+
         User newUser = new User();
         newUser.setUsername(user.getUsername());
         newUser.setEmail(user.getEmail());
@@ -37,7 +43,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
 
     @Override
     public UserResponse deleteUser(Long id) {
-        User user = userRepository.findById(id).orElseThrow(()-> new RuntimeException("User nor found!"));
+        User user = userRepository.findById(id).orElseThrow(()-> new TwitterException("User not found!", HttpStatus.NOT_FOUND));
         userRepository.delete(user);
         return toResponse(user);
     }
@@ -46,7 +52,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     public UserResponse getUserById(Long id) {
         Optional<User> user = userRepository.findById(id);
         if(!user.isPresent()){
-            throw new RuntimeException("User not found!");
+            throw new TwitterException("User not found!", HttpStatus.NOT_FOUND);
         }
         return toResponse(user.get());
     }
@@ -60,14 +66,14 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     public UserResponse getByEmail(String email) {
         Optional<User> user = userRepository.findByEmail(email);
         if(!user.isPresent()){
-            throw new RuntimeException("User not found with this email");
+            throw new TwitterException("User not found with this email", HttpStatus.NOT_FOUND);
         }
         return toResponse(user.get());
     }
 
     @Override
     public UserResponse updateUser(Long id, User updatedUser) {
-        User user = userRepository.findById(id).orElseThrow(()-> new RuntimeException("User not found!"));
+        User user = userRepository.findById(id).orElseThrow(()-> new TwitterException("User not found!", HttpStatus.NOT_FOUND));
         user.setUsername(updatedUser.getUsername());
         user.setEmail(updatedUser.getEmail());
         user.setPassword(updatedUser.getPassword());

@@ -1,5 +1,7 @@
 package com.workintech.twitter.service;
 
+import com.workintech.twitter.exception.TwitterException;
+import org.springframework.http.HttpStatus;
 import com.workintech.twitter.entity.Comment;
 import com.workintech.twitter.entity.Tweet;
 import com.workintech.twitter.entity.User;
@@ -27,8 +29,8 @@ public class CommentServiceImpl implements CommentService{
 
     @Override
     public Comment createComment(Long userId, Long tweetId, String content) {
-        User user = userRepository.findById(userId).orElseThrow(()-> new RuntimeException("User not found!"));
-        Tweet tweet = tweetRepository.findById(tweetId).orElseThrow(()-> new RuntimeException("Tweet not found!"));
+        User user = userRepository.findById(userId).orElseThrow(()-> new TwitterException("User not found!", HttpStatus.NOT_FOUND));
+        Tweet tweet = tweetRepository.findById(tweetId).orElseThrow(()-> new TwitterException("Tweet not found!", HttpStatus.NOT_FOUND));
         Comment comment = new Comment();
         comment.setUser(user);
         comment.setTweet(tweet);
@@ -38,7 +40,7 @@ public class CommentServiceImpl implements CommentService{
 
     @Override
     public Comment deleteComment(Long commentId) {
-        Comment deletedComment = commentRepository.findById(commentId).orElseThrow(()-> new RuntimeException("Comment not found!"));
+        Comment deletedComment = commentRepository.findById(commentId).orElseThrow(()-> new TwitterException("Comment not found!", HttpStatus.NOT_FOUND));
         commentRepository.delete(deletedComment);
         return deletedComment;
     }
