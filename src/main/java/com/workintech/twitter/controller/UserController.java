@@ -20,8 +20,7 @@ public class UserController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public UserResponse createUser(@RequestBody User user) {
-        User savedUser = userService.createUser(user);
-        return new UserResponse(savedUser.getId(), savedUser.getUsername(), savedUser.getEmail());
+        return userService.createUser(user);
     }
 
     @GetMapping

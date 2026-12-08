@@ -1,5 +1,6 @@
 package com.workintech.twitter.service;
 
+import com.workintech.twitter.dto.UserResponse;
 import com.workintech.twitter.entity.User;
 import com.workintech.twitter.repository.UserRepository;
 import jakarta.transaction.Transactional;
@@ -18,47 +19,51 @@ public class UserServiceImpl implements UserService{
     }
 
     @Override
-    public User createUser(User user) {
-        return userRepository.save(user);
+    public UserResponse createUser(User user) {
+        return toResponse(userRepository.save(user));
     }
 
     @Override
-    public User deleteUser(Long id) {
-        User user = getUserById(id);
+    public UserResponse deleteUser(Long id) {
+        User user = userRepository.findById(id).orElseThrow(()-> new RuntimeException("User nor found!"));
         userRepository.delete(user);
-        return user;
+        return toResponse(user);
     }
 
     @Override
-    public User getUserById(Long id) {
+    public UserResponse getUserById(Long id) {
         Optional<User> user = userRepository.findById(id);
         if(!user.isPresent()){
             throw new RuntimeException("User not found!");
         }
-        return user.get();
+        return toResponse(user.get());
     }
 
     @Override
-    public List<User> getAllUsers() {
-        return userRepository.findAll();
+    public List<UserResponse> getAllUsers() {
+        return userRepository.findAll().stream().map(this::toResponse).toList();
     }
 
     @Override
-    public User getByEmail(String email) {
+    public UserResponse getByEmail(String email) {
         Optional<User> user = userRepository.findByEmail(email);
         if(!user.isPresent()){
             throw new RuntimeException("User not found with this email");
         }
-        return user.get();
+        return toResponse(user.get());
     }
 
     @Override
-    public User updateUser(Long id, User updatedUser) {
+    public UserResponse updateUser(Long id, User updatedUser) {
         User user = userRepository.findById(id).orElseThrow(()-> new RuntimeException("User not found!"));
         user.setUsername(updatedUser.getUsername());
         user.setEmail(updatedUser.getEmail());
         user.setPassword(updatedUser.getPassword());
 
-        return userRepository.save(user);
+        return toResponse(userRepository.save(user));
+    }
+
+    private UserResponse toResponse(User user) {
+        return new UserResponse(user.getId(), user.getUsername(), user.getEmail());
     }
 }
